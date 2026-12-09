@@ -21,7 +21,9 @@ jobs:
       - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - run: |
           mkdir -p app/src/main/assets app/src/main/java/com/savvygames/crunch
+          grep -q 'Fresh edition 2.0' index.html
           cp index.html app/src/main/assets/
+          cmp index.html app/src/main/assets/index.html
           printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositories { google(); mavenCentral() } }\nrootProject.name = 'SavvyCrunchCandy'\ninclude ':app'\n" > settings.gradle
           cat > app/build.gradle <<'EOF'
           plugins { id 'com.android.application' version '8.7.3' }
@@ -32,13 +34,13 @@ jobs:
               applicationId 'com.savvygames.crunch'
               minSdk 23
               targetSdk 36
-              versionCode 1
-              versionName '1.0'
+              versionCode 20
+              versionName '2.0'
             }
           }
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="Savvy Crunch Candy" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="Savvy Candy Crunch Saga" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
           EOF
           cat > app/src/main/java/com/savvygames/crunch/MainActivity.java <<'EOF'
           package com.savvygames.crunch;
@@ -57,11 +59,12 @@ jobs:
           }
           EOF
           gradle :app:assembleDebug :app:bundleRelease
+      - run: unzip -p app/build/outputs/apk/debug/app-debug.apk assets/index.html | cmp - index.html
       - uses: actions/upload-artifact@v4
         with:
-          name: Savvy-Crunch-Candy-APK
+          name: Savvy-Candy-Crunch-Saga-v2-${{ github.run_number }}-APK
           path: app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Savvy-Crunch-Candy-Unsigned-AAB
+          name: Savvy-Candy-Crunch-Saga-v2-${{ github.run_number }}-Unsigned-AAB
           path: app/build/outputs/bundle/release/*.aab
